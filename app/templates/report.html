@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Отчёты{% endblock %}
+
+{% block content %}
+<h1>📊 Финансовые отчёты</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_orders }}</div>
+        <div class="stat-label">Всего заказов</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_revenue }} ₽</div>
+        <div class="stat-label">Общая выручка</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_material_cost }} ₽</div>
+        <div class="stat-label">Затраты на материалы</div>
+    </div>
+    
+    <div class="stat-card profit-card">
+        <div class="stat-value {% if stats.total_profit > 0 %}profit-positive{% else %}profit-negative{% endif %}">
+            {{ stats.total_profit }} ₽
+        </div>
+        <div class="stat-label">Чистая прибыль</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.active_orders }}</div>
+        <div class="stat-label">Активных заказов</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.completed_orders }}</div>
+        <div class="stat-label">Выполнено</div>
+    </div>
+</div>
+
+<div class="report-actions">
+    <button onclick="window.print()" class="btn">🖨️ Печать отчёта</button>
+</div>
+
+<div class="info-note">
+    <p>💡 Прибыль = Выручка - Себестоимость материалов</p>
+</div>
+{% endblock %}

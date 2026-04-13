@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Склад материалов{% endblock %}
+
+{% block content %}
+<h1>📦 Склад материалов</h1>
+
+<div class="actions-bar">
+    <a href="{{ url_for('main.add_material') }}" class="btn btn-primary">➕ Добавить материал</a>
+</div>
+
+{% if materials %}
+<table class="materials-table">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Количество</th>
+            <th>Ед. изм.</th>
+            <th>Цена за ед.</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for material in materials %}
+        <tr>
+            <td>{{ material.name }}</td>
+            <td>{{ material.quantity }}</td>
+            <td>{{ material.unit }}</td>
+            <td>{{ material.price_per_unit }} ₽</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p>Склад пуст</p>
+    <a href="{{ url_for('main.add_material') }}" class="btn">➕ Добавить первый материал</a>
+</div>
+{% endif %}
+{% endblock %}

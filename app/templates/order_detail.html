@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ #{{ order.id }}{% endblock %}
+
+{% block content %}
+<h1>📄 Заказ #{{ order.id }}</h1>
+
+<div class="order-card">
+    <div class="order-info">
+        <h3>Информация о заказе</h3>
+        <p><strong>Описание:</strong> {{ order.description }}</p>
+        <p><strong>Статус:</strong> 
+            <span class="status-badge status-{{ order.status }}">
+                {% if order.status == 'принят' %}📝 Принят
+                {% elif order.status == 'раскрой' %}✂️ На раскрое
+                {% elif order.status == 'пошив' %}🪡 В пошиве
+                {% elif order.status == 'готов' %}✅ Готов
+                {% else %}🎁 Выдан
+                {% endif %}
+            </span>
+        </p>
+        <p><strong>Создан:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+    </div>
+    
+    <div class="client-info">
+        <h3>👤 Клиент</h3>
+        <p><strong>Имя:</strong> {{ order.client.name }}</p>
+        {% if order.client.phone %}
+        <p><strong>Телефон:</strong> {{ order.client.phone }}</p>
+        {% endif %}
+        {% if order.client.email %}
+        <p><strong>Email:</strong> {{ order.client.email }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Финансовая информация -->
+<div class="finance-card">
+    <h3>💰 Финансы</h3>
+    <div class="finance-grid">
+        <div class="finance-item">
+            <span class="finance-label">Цена для клиента:</span>
+            <span class="finance-value">{{ order.total_price }} ₽</span>
+        </div>
+        <div class="finance-item">
+            <span class="finance-label">Себестоимость материалов:</span>
+            <span class="finance-value">{{ order.material_cost }} ₽</span>
+        </div>
+        <div class="finance-item">
+            <span class="finance-label">Прибыль:</span>
+            <span class="finance-value {% if order.profit > 0 %}profit-positive{% else %}profit-negative{% endif %}">
+                {{ order.profit }} ₽
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Расход материалов -->
+<div class="materials-card">
+    <h3>📦 Затраченные материалы</h3>
+    
+    {% if order.material_expenses %}
+    <table class="materials-table">
+        <thead>
+            <tr>
+                <th>Материал</th>
+                <th>Количество</th>
+                <th>Цена за ед.</th>
+                <th>Сумма</th>
+                {% if current_user.role == 'admin' %}
+                <th>Действия</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in order.material_expenses %}
+            <tr>
+                <td>{{ expense.material.name }}</td>
+                <td>{{ expense.quantity }} {{ expense.material.unit }}</td>
+                <td>{{ expense.price_at_time }} ₽</td>
+                <td>{{ expense.total_cost }} ₽</td>
+                {% if current_user.role == 'admin' %}
+                <td>
+                    <form method="POST" action="{{ url_for('main.delete_expense', expense_id=expense.id) }}" onsubmit="return confirm('Отменить списание материала?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">↩️ Вернуть</button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3"><strong>Итого затраты на материалы</strong></td>
+                <td><strong>{{ order.material_cost }} ₽</strong></td>
+                {% if current_user.role == 'admin' %}
+                <td></td>
+                {% endif %}
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <p class="empty-message">Материалы ещё не списаны</p>
+    {% endif %}
+</div>
+
+<!-- Форма добавления материала (только если заказ не выдан) -->
+{% if order.status != 'выдан' %}
+<div class="add-material-card">
+    <h3>➕ Списать материал на заказ</h3>
+    <form method="POST" action="{{ url_for('main.add_material_to_order', order_id=order.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="material_id">Материал</label>
+                <select name="material_id" id="material_id" class="form-control" required>
+                    <option value="">Выберите материал</option>
+                    {% for value, label in expense_form.material_id.choices %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="quantity">Количество</label>
+                <input type="number" name="quantity" id="quantity" class="form-control" step="0.1" min="0.1" required>
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary">✅ Списать</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="form-actions">
+    <a href="{{ url_for('main.index') }}" class="btn">← Назад к списку</a>
+</div>
+{% endblock %}
